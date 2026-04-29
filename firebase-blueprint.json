@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with paragraph timing and security hint",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "description": "Unique username" },
+        "password": { "type": "string", "description": "User password" },
+        "paragraphText": { "type": "string", "description": "The paragraph text to be typed" },
+        "originalTime": { "type": "number", "description": "Time taken to type the paragraph in seconds" },
+        "hint": { "type": "string", "description": "Security hint" },
+        "hintAnswer": { "type": "string", "description": "Answer to the security hint" },
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "lastLogin": { "type": "string", "format": "date-time", "description": "Timestamp of the last successful login" }
+      },
+      "required": ["username", "password", "paragraphText", "originalTime", "hint", "hintAnswer", "uid"]
+    },
+    "LoginAttempt": {
+      "title": "Login Attempt",
+      "description": "Record of a login attempt",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["success", "failed"] },
+        "method": { "type": "string" },
+        "typingTime": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User documents stored by their unique auth UID"
+    },
+    "/users/{userId}/loginHistory/{attemptId}": {
+      "schema": "LoginAttempt",
+      "description": "History of login attempts for a user"
+    }
+  }
+}

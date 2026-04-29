@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.username is string && data.username.size() > 0 &&
+             data.password is string && data.password.size() > 0 &&
+             data.paragraphText is string &&
+             data.originalTime is number &&
+             data.hint is string &&
+             data.hintAnswer is string &&
+             data.uid == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      // Allow creation if authenticated and data is valid
+      allow create: if isAuthenticated() && userId == request.auth.uid && isValidUser(request.resource.data);
+      
+      // Allow reading own document
+      allow read: if isOwner(userId);
+
+      // Allow updating own document
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+      
+      // Allow listing/querying by username for login/hint recovery
+      // We restrict this to only allow queries that filter by username to prevent scraping
+      allow list: if request.query.limit <= 1 && request.query.filters.size() == 1 && 'username' in request.query.filters;
+
+      match /loginHistory/{attemptId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+      }
+    }
+  }
+}

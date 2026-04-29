@@ -1,0 +1,5 @@
+{
+  "name": "SecureType Auth",
+  "description": "A multi-layered authentication system using typing rhythm, interactive CAPTCHAs, and security hints.",
+  "requestFramePermissions": []
+}
